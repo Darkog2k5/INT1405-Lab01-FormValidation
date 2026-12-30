@@ -1,0 +1,85 @@
+{
+  "invalid_cases": [
+    {
+      "name": "Email sai định dạng & mật khẩu yếu",
+      "payload": {
+        "username": "sv01",
+        "email": "khong-phai-email",
+        "password": "123",
+        "confirm_password": "123",
+        "age": "21",
+        "phone": "0912345678"
+      }
+    },
+    {
+      "name": "Username quá ngắn & tuổi dưới 16",
+      "payload": {
+        "username": "ab",
+        "email": "kiet@student.ptithcm.edu.vn",
+        "password": "Password123",
+        "confirm_password": "Password123",
+        "age": "12",
+        "phone": "0912345678"
+      }
+    },
+    {
+      "name": "Xác nhận mật khẩu không khớp & SĐT sai",
+      "payload": {
+        "username": "kiet_n23dccn034",
+        "email": "n23dccn034@student.ptithcm.edu.vn",
+        "password": "Password123",
+        "confirm_password": "Password999",
+        "age": "21",
+        "phone": "12345"
+      }
+    }
+  ],
+  "valid_cases": [
+    {
+      "name": "Sinh viên hợp lệ #1",
+      "payload": {
+        "username": "kiet_n23dccn034",
+        "email": "n23dccn034@student.ptithcm.edu.vn",
+        "password": "Password123",
+        "confirm_password": "Password123",
+        "age": "21",
+        "phone": "0912345678"
+      }
+    },
+    {
+      "name": "Sinh viên hợp lệ #2",
+      "payload": {
+        "username": "ptithcm_user02",
+        "email": "user02@student.ptithcm.edu.vn",
+        "password": "SecurePass9",
+        "confirm_password": "SecurePass9",
+        "age": "22",
+        "phone": "+84987654321"
+      }
+    }
+  ],
+  "tampering_cases": [
+    {
+      "name": "Bypass JS — Tiêm ký tự đặc biệt & tuổi âm",
+      "payload": {
+        "username": "admin' OR '1'='1",
+        "email": "bad-email",
+        "password": "short",
+        "confirm_password": "short",
+        "age": "-5",
+        "phone": "000"
+      }
+    },
+    {
+      "name": "Bypass JS — Sai kiểu dữ liệu JSON (list/bool)",
+      "payload": {
+        "username": ["injected"],
+        "email": "test@ptithcm.edu.vn",
+        "password": "Password123",
+        "confirm_password": "Password123",
+        "age": true,
+        "phone": "0912345678"
+      }
+    }
+  ]
+}

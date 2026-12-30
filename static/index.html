@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INT1405 Lab 01 — Client-Server Form-Validation Split Layout</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="badge">INT1405 • Lecture 01 • Latency Hiding</span>
+        <h1>Client–Server Form-Validation Split Layout</h1>
+        <p class="subtitle">
+          So sánh kiến trúc kiểm tra tập trung phía Server với kiến trúc tách tầng Client–Server (Latency Hiding) &amp; Server Re-Validation
+        </p>
+      </div>
+      <div class="latency-box">
+        <label for="latencySlider">
+          Độ trễ WAN mô phỏng: <strong id="latencyValue">800 ms</strong>
+        </label>
+        <input type="range" id="latencySlider" min="0" max="2000" step="50" value="800" />
+        <div class="preset-row">
+          <button type="button" class="btn-chip" data-latency="250">250 ms</button>
+          <button type="button" class="btn-chip" data-latency="800">800 ms</button>
+          <button type="button" class="btn-chip" data-latency="1500">1500 ms</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container grid-layout">
+    <!-- Cột trái: Form đăng ký & các chế độ gửi -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Biểu mẫu Đăng ký Tài khoản</h2>
+        <div class="quick-fill">
+          <button type="button" class="btn-outline" id="btnFillInvalid">Điền dữ liệu lỗi</button>
+          <button type="button" class="btn-outline" id="btnFillValid">Điền dữ liệu hợp lệ</button>
+          <button type="button" class="btn-outline" id="btnClearForm">Xóa form</button>
+        </div>
+      </div>
+
+      <form id="registrationForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="username">Tên đăng nhập (Username)</label>
+            <input type="text" id="username" name="username" placeholder="vd: kiet_n23dccn034" autocomplete="off" />
+            <small class="field-error" id="err-username"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="vd: n23dccn034@student.ptithcm.edu.vn" autocomplete="off" />
+            <small class="field-error" id="err-email"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Mật khẩu (Password)</label>
+            <input type="password" id="password" name="password" placeholder="≥ 8 ký tự, chữ hoa, thường, số" />
+            <small class="field-error" id="err-password"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="confirm_password">Xác nhận mật khẩu</label>
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="Nhập lại mật khẩu" />
+            <small class="field-error" id="err-confirm_password"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="age">Tuổi (16–100)</label>
+            <input type="text" id="age" name="age" placeholder="vd: 21" autocomplete="off" />
+            <small class="field-error" id="err-age"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Số điện thoại (VN)</label>
+            <input type="text" id="phone" name="phone" placeholder="vd: 0912345678" autocomplete="off" />
+            <small class="field-error" id="err-phone"></small>
+          </div>
+        </div>
+
+        <div class="action-group">
+          <button type="button" class="btn-primary" id="btnSubmitSplit">
+            1. Gửi Split Layout (Client JS → Server)
+          </button>
+          <button type="button" class="btn-secondary" id="btnSubmitServerOnly">
+            2. Gửi Server-Only (Không có Client JS)
+          </button>
+          <button type="button" class="btn-danger" id="btnBypassJs">
+            3. Giả lập Bypass Client JS (Security Tampering)
+          </button>
+        </div>
+      </form>
+
+      <div id="resultBanner" class="result-banner hidden">
+        <div class="result-title" id="resultTitle"></div>
+        <p id="resultMessage"></p>
+        <div class="result-meta" id="resultMeta"></div>
+      </div>
+    </section>
+
+    <!-- Cột phải: Thống kê hiệu năng & Tài khoản đã đăng ký -->
+    <aside class="side-column">
+      <section class="card">
+        <h2>Chỉ số Hiệu năng (Latency Hiding)</h2>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Lần gần nhất</span>
+            <strong class="kpi-value" id="kpiLastTime">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">WAN RTT tiết kiệm</span>
+            <strong class="kpi-value accent-green" id="kpiSavedRtt">0 lượt</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">TB Lỗi (Server-Only)</span>
+            <strong class="kpi-value accent-amber" id="kpiAvgServerErr">—</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">TB Lỗi (Client JS)</span>
+            <strong class="kpi-value accent-blue" id="kpiAvgClientErr">—</strong>
+          </div>
+        </div>
+        <p class="delta-note" id="deltaSummary">
+          Hãy gửi thử dữ liệu lỗi ở cả chế độ <strong>Server-Only</strong> và <strong>Split Layout</strong> để quan sát độ chênh lệch thời gian (Δt).
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Tài khoản trên Server (<span id="userCount">0</span>)</h2>
+          <button type="button" class="btn-outline btn-sm" id="btnResetUsers">Đặt lại</button>
+        </div>
+        <ul class="user-list" id="userList">
+          <li class="muted">Chưa có tài khoản nào được đăng ký.</li>
+        </ul>
+      </section>
+    </aside>
+
+    <!-- Hàng dưới: Lịch sử đo đạc chi tiết -->
+    <section class="card full-width">
+      <div class="card-header">
+        <h2>Nhật ký Kiểm thử &amp; So sánh Độ trễ (Execution Trace)</h2>
+        <button type="button" class="btn-outline btn-sm" id="btnClearLog">Xóa nhật ký</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Chế độ</th>
+              <th>Tầng xử lý</th>
+              <th>HTTP / Trạng thái</th>
+              <th>Client JS (ms)</th>
+              <th>Network RTT (ms)</th>
+              <th>Tổng thời gian (ms)</th>
+              <th>Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr>
+              <td colspan="8" class="muted center">Chưa có lượt gửi nào.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/validator.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

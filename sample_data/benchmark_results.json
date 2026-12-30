@@ -1,0 +1,35 @@
+{
+  "simulated_wan_latency_ms": 800,
+  "invalid_submission": {
+    "samples": 3,
+    "server_only_avg_ms": 816.97,
+    "client_split_avg_ms": 0.0591,
+    "performance_delta_ms": 816.91,
+    "latency_reduction_pct": 99.99,
+    "wan_rtts_saved": 3,
+    "wan_bytes_saved": 457
+  },
+  "valid_submission": {
+    "samples": 2,
+    "server_only_avg_ms": 813.64,
+    "client_split_avg_ms": 803.62
+  },
+  "security_tampering": [
+    {
+      "case": "Bypass JS — Tiêm ký tự đặc biệt & tuổi âm",
+      "http_status": 422,
+      "blocked_by_server": true,
+      "revalidated_on_server": true,
+      "client_bypass_detected": true,
+      "elapsed_ms": 803.99
+    },
+    {
+      "case": "Bypass JS — Sai kiểu dữ liệu JSON (list/bool)",
+      "http_status": 422,
+      "blocked_by_server": true,
+      "revalidated_on_server": true,
+      "client_bypass_detected": true,
+      "elapsed_ms": 803.11
+    }
+  ]
+}
